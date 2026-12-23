@@ -1,7 +1,5 @@
 # Dynamic ML-Controlled Auto-Isolation Firewall
 
-**Contributors:** Labana Vividh Amritlal · Varnika Khokhar · Ayush Kumar
-
 ---
 
 ## Overview
