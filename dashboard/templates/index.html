@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-Isolation Firewall Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+<header>
+  <h1>🛡 Auto-Isolation Firewall</h1>
+  <span class="badge badge-green" id="live-indicator">● LIVE</span>
+  <span id="dry-run-badge"></span>
+  <span class="uptime" id="uptime-display"></span>
+  <div style="margin-left:auto; display:flex; gap:8px;">
+    <button id="refresh-button" type="button" class="btn">↻ Refresh</button>
+    <button class="btn btn-danger" onclick="flushRules()">⚠ Flush Rules</button>
+  </div>
+</header>
+
+<main>
+  <!-- Stats -->
+  <div class="card">
+    <h2>System Stats</h2>
+    <div class="stat-grid">
+      <div class="stat accent"><div class="val" id="stat-flows">–</div><div class="lbl">Total Flows</div></div>
+      <div class="stat danger"><div class="val" id="stat-attacks">–</div><div class="lbl">Attacks Detected</div></div>
+      <div class="stat warn"><div class="val" id="stat-suspicious">–</div><div class="lbl">Suspicious Hosts</div></div>
+      <div class="stat danger"><div class="val" id="stat-quarantined">–</div><div class="lbl">Quarantined Hosts</div></div>
+    </div>
+  </div>
+
+  <!-- Quarantined Hosts -->
+  <div class="card two-col">
+    <h2>Quarantined / Suspicious Hosts</h2>
+    <div class="tbl-wrapper">
+      <table>
+        <thead><tr>
+          <th>IP Address</th><th>State</th><th>Alerts</th><th>Confidence</th><th>Attack Types</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="quarantine-table"><tr><td colspan="6" style="color:var(--muted);text-align:center">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Live Flows -->
+  <div class="card full-row">
+    <h2>Live Traffic Classification</h2>
+    <div class="row-controls">
+      <label><input type="checkbox" id="filter-attacks-only"> Attacks only</label>
+      <button class="btn" onclick="loadFlows()">↻</button>
+    </div>
+    <div class="tbl-wrapper">
+      <table>
+        <thead><tr>
+          <th>Time</th><th>Src IP</th><th>Dst IP</th><th>Port</th><th>Protocol</th>
+          <th>Bytes↑</th><th>Bytes↓</th><th>Label</th><th>Confidence</th><th>Action</th>
+        </tr></thead>
+        <tbody id="flows-table"><tr><td colspan="10" style="color:var(--muted);text-align:center">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Events Log -->
+  <div class="card two-col">
+    <h2>Policy Events Log</h2>
+    <div class="tbl-wrapper">
+      <table>
+        <thead><tr><th>Time</th><th>Src IP</th><th>Action</th><th>State</th><th>Reason</th></tr></thead>
+        <tbody id="events-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Admin Controls -->
+  <div class="card">
+    <h2>Admin Controls</h2>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <p style="color:var(--muted);font-size:11px;margin-bottom:6px;">Manual IP Action</p>
+        <div class="row-controls">
+          <input type="text" id="admin-ip" placeholder="192.168.1.x">
+          <select id="admin-action">
+            <option value="quarantine">Quarantine</option>
+            <option value="release">Release</option>
+            <option value="block">Block</option>
+            <option value="unblock">Unblock</option>
+          </select>
+          <button class="btn" onclick="applyAdminAction()">Apply</button>
+        </div>
+      </div>
+      <hr style="border-color:var(--border)">
+      <div>
+        <p style="color:var(--muted);font-size:11px;margin-bottom:6px;">Simulate Attack Traffic</p>
+        <div class="row-controls">
+          <input type="text" id="sim-src" placeholder="10.0.0.99" value="10.0.0.99">
+          <select id="sim-type">
+            <option value="dos_flood">DoS Flood</option>
+            <option value="port_scan">Port Scan</option>
+            <option value="brute_force">Brute Force</option>
+            <option value="normal">Normal</option>
+          </select>
+          <button class="btn btn-danger" onclick="simulateAttack()">Inject</button>
+        </div>
+      </div>
+      <hr style="border-color:var(--border)">
+      <div>
+        <p style="color:var(--muted);font-size:11px;margin-bottom:6px;">Active Firewall Rules</p>
+        <pre id="fw-rules" style="font-size:10px;color:var(--muted);background:var(--bg);padding:8px;border-radius:5px;max-height:100px;overflow-y:auto;"></pre>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</body>
+</html>

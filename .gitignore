@@ -1,0 +1,26 @@
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Generated datasets and trained model artifacts
+data/KDD*.txt
+ml_engine/model.pkl
+ml_engine/encoders.pkl
+ml_engine/feedback_queue.jsonl
+
+# Runtime logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
